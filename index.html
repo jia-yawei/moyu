@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#f2efe6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <title>摸鱼森友会 · 无人岛日记</title>
+  <title>摸鱼解压馆 · 无人岛 & 治愈小游戏</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%235c9e6e'/%3E%3Cpath d='M12 5C8 6 6 10 7 15c2 1 5 2 8-1 3-3 2-8-3-9zm-1 9c1-2 2-4 4-5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -14,14 +14,14 @@
     <!-- Top Cozy Header -->
     <header class="top-bar">
       <div class="brand">
-        <span class="leaf-icon">🍃</span>
+        <span class="leaf-icon" id="brandIcon">🍃</span>
         <div class="brand-text">
-          <span class="brand-title">摸鱼森友会</span>
+          <span class="brand-title" id="brandTitle">摸鱼森友会</span>
           <span class="brand-sub" id="islandClock">晴朗午后 · 14:10</span>
         </div>
       </div>
 
-      <div class="hud-group">
+      <div class="hud-group" id="islandHud">
         <div class="hud-pill hud-bells" title="铃钱">
           <span class="pill-ico">💰</span>
           <span class="pill-val" id="hudBells">300</span>
@@ -44,8 +44,16 @@
       </div>
     </header>
 
-    <!-- Main Workspace -->
-    <main class="main-layout">
+    <!-- Game Switcher Bar -->
+    <nav class="game-switcher" id="gameSwitcher" aria-label="切换解压游戏">
+      <button class="game-tab active" data-game="island">🍃 摸鱼森友会</button>
+      <button class="game-tab" data-game="bubble">🫧 无限泡泡纸</button>
+      <button class="game-tab" data-game="bricks">🔮 碎玉弹珠</button>
+      <button class="game-tab" data-game="muyu">🪵 赛博木鱼</button>
+    </nav>
+
+    <!-- Game 1: Animal Crossing Island -->
+    <main class="main-layout game-view" id="view-island">
       <!-- Left: Interactive Island Canvas -->
       <section class="stage-wrap">
         <div class="canvas-frame">
@@ -114,6 +122,123 @@
         </div>
       </aside>
     </main>
+
+    <!-- Game 2: Infinite Bubble Wrap -->
+    <section class="mini-game-card game-view hidden" id="view-bubble">
+      <div class="mini-header">
+        <div class="mini-stats">
+          <span class="mini-pill">累计捏破 <strong id="bubbleTotal">0</strong></span>
+          <span class="mini-pill">本板进度 <strong id="bubbleBoardProg">0/48</strong></span>
+          <span class="mini-pill">连破 <strong id="bubbleCombo">0</strong></span>
+        </div>
+        <div class="mini-controls">
+          <select class="mini-select" id="bubbleSoundMode" title="选择捏破音效风格">
+            <option value="pop">🫧 清脆泡泡音</option>
+            <option value="kalimba">🎹 治愈木琴音阶</option>
+            <option value="keycap">⌨️ 机械键盘轴声</option>
+          </select>
+          <button class="btn-leaf" id="btnBubbleReset">换一张新泡泡纸</button>
+        </div>
+      </div>
+      <div class="bubble-tip">手指/鼠标<strong>按住滑动</strong>可一路连捏！🌟 黄金泡会连爆周围一圈，整板捏完自动换新。</div>
+      <div class="bubble-board" id="bubbleBoard"></div>
+    </section>
+
+    <!-- Game 3: Brick Breaker Roguelike -->
+    <section class="mini-game-card game-view hidden" id="view-bricks">
+      <div class="mini-header">
+        <div class="mini-stats">
+          <span class="mini-pill">波次 <strong id="brkWave">1</strong></span>
+          <span class="mini-pill">弹珠 <strong id="brkBalls">8</strong></span>
+          <span class="mini-pill">分数 <strong id="brkScore">0</strong></span>
+          <span class="mini-pill">最高 <strong id="brkBest">0</strong></span>
+        </div>
+        <div class="mini-controls">
+          <button class="btn-soft" id="btnBrkFast" disabled>⚡ ×3</button>
+          <button class="btn-soft" id="btnBrkRecall" disabled>⏬ 收球</button>
+          <button class="btn-leaf" id="btnBrkRestart">↻ 重开</button>
+        </div>
+      </div>
+      <div class="bricks-layout">
+        <div class="bricks-canvas-wrap">
+          <canvas id="bricksCanvas" width="440" height="520"></canvas>
+          <div class="brk-overlay hidden" id="brkPerkOverlay">
+            <div class="brk-modal">
+              <div class="brk-tag">强化三选一</div>
+              <div class="brk-title">选一项本局解压增益</div>
+              <div class="brk-perks" id="brkPerkList"></div>
+            </div>
+          </div>
+          <div class="brk-overlay hidden" id="brkOverOverlay">
+            <div class="brk-modal">
+              <div class="brk-tag">本局结束</div>
+              <div class="brk-title" id="brkOverText">存活 1 波 · 得分 0</div>
+              <button class="btn-leaf" id="btnBrkAgain" style="width:100%;padding:10px;">再来一局</button>
+            </div>
+          </div>
+        </div>
+        <div class="bricks-side">
+          <div class="brk-info-box">
+            <div class="brk-info-title">玩法说明</div>
+            <p>在画布上<strong>按住拖动瞄准，松手发射</strong>（电脑也可直接点选方向）。每 3 波触发一次三选一强化！</p>
+          </div>
+          <div class="brk-info-box">
+            <div class="brk-info-title">特殊砖块</div>
+            <div class="brk-legend">
+              <span><b class="lg-dot lg-p">+1</b> 永久弹珠+1</span>
+              <span><b class="lg-dot lg-b">✦</b> 3×3 范围爆破</span>
+              <span><b class="lg-dot lg-l">⚡</b> 整行激光清扫</span>
+            </div>
+          </div>
+          <div class="brk-info-box">
+            <div class="brk-info-title">当前强化</div>
+            <div class="brk-active-perks" id="brkActivePerks">暂无，推进至第 3 波解锁</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game 4: Cyber Wooden Fish & Worry Shredder -->
+    <section class="mini-game-card game-view hidden" id="view-muyu">
+      <div class="mini-header">
+        <div class="mini-stats">
+          <span class="mini-pill">累计功德 <strong id="muyuTotal">0</strong></span>
+          <span class="mini-pill">本次连敲 <strong id="muyuSession">0</strong></span>
+        </div>
+        <div class="mini-controls">
+          <select class="mini-select" id="muyuTheme">
+            <option value="merit">🙏 功德 +1</option>
+            <option value="offwork">🏃 准点下班 +1</option>
+            <option value="nobug">🐛 永无 Bug +1</option>
+            <option value="rich">💸 暴富 +1</option>
+          </select>
+          <button class="btn-soft" id="btnMuyuAuto">🤖 自动敲: 关</button>
+        </div>
+      </div>
+
+      <div class="muyu-stage" id="muyuStage">
+        <div class="muyu-float-layer" id="muyuFloatLayer"></div>
+        <button class="muyu-btn" id="btnMuyuKnock" aria-label="敲击木鱼">
+          <svg viewBox="0 0 220 170" class="muyu-svg">
+            <ellipse cx="110" cy="148" rx="76" ry="14" fill="rgba(90,70,45,0.16)" />
+            <path d="M35 92 C35 42, 74 22, 118 22 C164 22, 192 48, 192 88 C192 126, 158 144, 110 144 C64 144, 35 126, 35 92 Z" fill="#b87e4b" stroke="#7c502b" stroke-width="5"/>
+            <path d="M52 88 C52 54, 82 38, 116 38 C148 38, 174 56, 174 84" fill="none" stroke="rgba(255,235,205,0.45)" stroke-width="6" stroke-linecap="round"/>
+            <path d="M136 92 L188 92" stroke="#5b391d" stroke-width="11" stroke-linecap="round"/>
+            <circle cx="134" cy="92" r="13" fill="#5b391d"/>
+            <circle cx="96" cy="78" r="9" fill="#8f5c31"/>
+          </svg>
+          <span class="muyu-hint">轻点木鱼 / 按空格敲击</span>
+        </button>
+      </div>
+
+      <div class="shredder-box">
+        <div class="shredder-title">🗑️ 烦心事粉碎机（写下让你烦躁的事，一键碎掉）</div>
+        <div class="shredder-row">
+          <input type="text" id="worryInput" class="worry-input" placeholder="例如：临时加需求、开不完的会、早高峰..." maxlength="40" />
+          <button class="btn-amber" id="btnShredWorry">💥 粉碎它</button>
+        </div>
+      </div>
+    </section>
   </div>
 
   <!-- Boss Key Work Memo Overlay -->
@@ -146,5 +271,6 @@
   </div>
 
   <script src="app.js"></script>
+  <script src="mini-games.js"></script>
 </body>
 </html>
