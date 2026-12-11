@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>摸鱼森友会 · 无人岛日记</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%235c9e6e'/%3E%3Cpath d='M12 5C8 6 6 10 7 15c2 1 5 2 8-1 3-3 2-8-3-9zm-1 9c1-2 2-4 4-5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="island-app" id="islandApp">
+    <!-- Top Cozy Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="leaf-icon">🍃</span>
+        <div class="brand-text">
+          <span class="brand-title">摸鱼森友会</span>
+          <span class="brand-sub" id="islandClock">晴朗午后 · 14:10</span>
+        </div>
+      </div>
+
+      <div class="hud-group">
+        <div class="hud-pill hud-bells" title="铃钱">
+          <span class="pill-ico">💰</span>
+          <span class="pill-val" id="hudBells">300</span>
+          <span class="pill-unit">铃钱</span>
+        </div>
+        <div class="hud-pill" title="博物馆图鉴进度">
+          <span class="pill-ico">🏛️</span>
+          <span class="pill-val" id="hudMuseum">0/16</span>
+        </div>
+        <div class="hud-pill" title="当前住所等级">
+          <span class="pill-ico">🏠</span>
+          <span class="pill-val" id="hudHouse">露营帐篷</span>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="btn-soft" id="btnTimeToggle" title="切换小岛天色（白天/黄昏/夜晚）">☀️ 白天</button>
+        <button class="btn-soft" id="btnSound" title="开启/关闭治愈音效">🔇 静音</button>
+        <button class="btn-soft btn-boss" id="btnBoss" title="快捷键 Esc：一键切到工作备忘录">Esc 隐藏</button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main-layout">
+      <!-- Left: Interactive Island Canvas -->
+      <section class="stage-wrap">
+        <div class="canvas-frame">
+          <canvas id="islandCanvas" width="660" height="500"></canvas>
+
+          <!-- Cozy Toast / Catch Banner -->
+          <div class="toast-banner hidden" id="toastBanner">
+            <span class="toast-ico" id="toastIco">🐟</span>
+            <div class="toast-body">
+              <div class="toast-title" id="toastTitle">钓到了锦鲤！</div>
+              <div class="toast-sub" id="toastSub">价值 320 铃钱 · 可捐赠给博物馆</div>
+            </div>
+          </div>
+
+          <!-- Villager Dialogue Box -->
+          <div class="dialogue-box hidden" id="dialogueBox">
+            <div class="dlg-name" id="dlgName">杰克猫</div>
+            <div class="dlg-text" id="dlgText">午后的海风好舒服呀，就算什么都不做也没关系哦。</div>
+            <button class="dlg-close" id="dlgClose">继续 ▾</button>
+          </div>
+
+          <!-- Placement Mode Banner -->
+          <div class="place-banner hidden" id="placeBanner">
+            <span id="placeBannerText">点击小岛草地放置家具</span>
+            <button class="btn-mini" id="btnCancelPlace">取消 (右键)</button>
+          </div>
+        </div>
+
+        <!-- Bottom Quick Bar -->
+        <div class="stage-footer">
+          <div class="controls-hint">
+            <span><strong>左键点击</strong> 移动 / 摇树 / 钓鱼 / 捕虫 / 聊天</span>
+            <span class="dot-sep">·</span>
+            <span><strong>WASD</strong> 散步</span>
+            <span class="dot-sep">·</span>
+            <span><strong>空格</strong> 交互 / 收杆</span>
+          </div>
+          <div class="hot-item-tag" id="hotItemTag">今日高价：锦鲤 ×1.5</div>
+        </div>
+      </section>
+
+      <!-- Right: NookPhone Side Panel -->
+      <aside class="nook-panel">
+        <div class="nook-tabs" id="nookTabs">
+          <button class="nook-tab active" data-tab="bag">🎒 背包</button>
+          <button class="nook-tab" data-tab="shop">🏪 杂货铺</button>
+          <button class="nook-tab" data-tab="museum">🏛️ 图鉴</button>
+          <button class="nook-tab" data-tab="home">🏠 扩建</button>
+        </div>
+
+        <div class="nook-body" id="nookBody">
+          <!-- Rendered dynamically -->
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Boss Key Work Memo Overlay -->
+  <div class="boss-screen hidden" id="bossScreen">
+    <div class="boss-container">
+      <div class="boss-topbar">
+        <span class="boss-path">工作空间 / 2026 Q4 / 本周事项同步</span>
+        <button class="boss-resume-btn" id="btnBossResume" title="按 Esc 返回小岛">已保存</button>
+      </div>
+      <h1 class="boss-h1">Q4 重点项目推进备忘录</h1>
+      <p class="boss-meta">最后更新：今天 14:10 · 状态：进行中</p>
+
+      <div class="boss-section">
+        <h3>一、本周待办清单</h3>
+        <label class="boss-todo"><input type="checkbox" checked /> 完成 Q4 渠道数据口径对齐与异常项核查</label>
+        <label class="boss-todo"><input type="checkbox" checked /> 同步产品端交互评审意见并更新排期文档</label>
+        <label class="boss-todo"><input type="checkbox" /> 整理下周例会汇报 PPT（重点补充转化漏斗分析）</label>
+        <label class="boss-todo"><input type="checkbox" /> 跟进华东、华南大区预算偏差复核反馈</label>
+      </div>
+
+      <div class="boss-section">
+        <h3>二、会议纪要摘录</h3>
+        <div class="boss-note" contenteditable="true">
+          1. 本季度核心指标整体符合预期，线上转化率环比提升 4.2%，后续重点关注次月留存。<br />
+          2. 技术侧预计周四完成灰度发布，发布前需完成回归用例核验与监控告警配置。<br />
+          3. 跨部门协作事项统一沉淀至共享表格，周五下班前同步最终版本。
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
