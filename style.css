@@ -22,6 +22,7 @@
   margin: 0;
   padding: 0;
   user-select: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html, body {
@@ -31,6 +32,8 @@ html, body {
   font-family: var(--font-ui);
   font-size: 13px;
   -webkit-font-smoothing: antialiased;
+  touch-action: manipulation;
+  overflow-x: hidden;
 }
 
 .island-app {
@@ -178,8 +181,9 @@ html, body {
 
 .canvas-frame {
   position: relative;
-  width: 660px;
-  height: 500px;
+  width: 100%;
+  max-width: 660px;
+  aspect-ratio: 660 / 500;
   border-radius: 10px;
   overflow: hidden;
   border: 1px solid var(--border);
@@ -189,9 +193,10 @@ html, body {
 
 #islandCanvas {
   display: block;
-  width: 660px;
-  height: 500px;
+  width: 100%;
+  height: 100%;
   cursor: pointer;
+  touch-action: none;
 }
 
 /* Toast Banner */
@@ -302,11 +307,63 @@ html, body {
   background: rgba(255, 255, 255, 0.2);
   border: none;
   color: #ffffff;
-  padding: 2px 8px;
+  padding: 4px 10px;
   border-radius: 99px;
   font-size: 11px;
   cursor: pointer;
   font-family: inherit;
+}
+
+.btn-mini-danger {
+  background: #d96b59;
+  color: #ffffff;
+}
+
+/* Mobile-friendly Reel Button */
+.reel-fab {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #e5534b;
+  color: #ffffff;
+  border: 2px solid #fffdf7;
+  border-radius: 99px;
+  padding: 10px 26px;
+  font-size: 15px;
+  font-weight: 700;
+  font-family: inherit;
+  box-shadow: 0 6px 20px rgba(229, 83, 75, 0.4);
+  cursor: pointer;
+  z-index: 9;
+  animation: reelPulse 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes reelPulse {
+  from { transform: translateX(-50%) scale(1); }
+  to   { transform: translateX(-50%) scale(1.07); }
+}
+
+/* Decoration Popover */
+.decor-popover {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(59, 53, 44, 0.92);
+  color: #fffdf7;
+  padding: 7px 12px;
+  border-radius: 99px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  z-index: 8;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.mobile-only {
+  display: none;
 }
 
 /* Stage Footer */
@@ -743,10 +800,129 @@ html, body {
 @media (max-width: 1020px) {
   .main-layout {
     flex-direction: column;
-    align-items: center;
+    align-items: stretch;
+  }
+  .stage-wrap {
+    width: 100%;
   }
   .nook-panel {
-    width: 684px;
-    height: 360px;
+    width: 100%;
+    height: auto;
+    max-height: 460px;
+  }
+  .nook-body {
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 680px) {
+  .island-app {
+    padding: 8px 10px calc(16px + env(safe-area-inset-bottom));
+    gap: 8px;
+  }
+
+  .top-bar {
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 12px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  .top-actions {
+    margin-left: auto;
+  }
+
+  .hud-group {
+    width: 100%;
+    justify-content: space-between;
+    gap: 6px;
+    order: 3;
+  }
+
+  .hud-pill {
+    flex: 1;
+    justify-content: center;
+    padding: 4px 6px;
+    font-size: 11.5px;
+  }
+
+  .pill-unit {
+    display: none;
+  }
+
+  .btn-soft {
+    padding: 6px 9px;
+    font-size: 12px;
+    min-height: 32px;
+  }
+
+  .stage-wrap {
+    padding: 7px;
+    border-radius: 12px;
+    gap: 7px;
+  }
+
+  .stage-footer {
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 11px;
+  }
+
+  .desktop-only {
+    display: none;
+  }
+
+  .mobile-only {
+    display: block;
+  }
+
+  .toast-banner {
+    min-width: 0;
+    width: 88%;
+    padding: 7px 12px;
+  }
+
+  .dialogue-box {
+    width: 94%;
+    padding: 12px 14px 10px;
+    bottom: 8px;
+  }
+
+  .dlg-text {
+    font-size: 12.5px;
+  }
+
+  .nook-panel {
+    border-radius: 12px;
+    max-height: 52vh;
+  }
+
+  .nook-tab {
+    padding: 9px 4px;
+    font-size: 12px;
+  }
+
+  .item-row,
+  .tool-card {
+    padding: 10px;
+  }
+
+  .btn-leaf,
+  .btn-amber,
+  .btn-outline {
+    min-height: 32px;
+    padding: 6px 11px;
+    font-size: 12px;
+  }
+
+  .boss-screen {
+    padding: 18px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .boss-h1 {
+    font-size: 20px;
   }
 }

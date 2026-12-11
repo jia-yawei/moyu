@@ -177,8 +177,20 @@
   };
 
   // ==================== DOM REFS ====================
+  const LOGICAL_W = 660;
+  const LOGICAL_H = 500;
   const canvas = document.getElementById('islandCanvas');
   const ctx = canvas.getContext('2d');
+
+  function setupRetinaCanvas() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = LOGICAL_W * dpr;
+    canvas.height = LOGICAL_H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupRetinaCanvas();
+  window.addEventListener('resize', setupRetinaCanvas);
+
   const hudBells = document.getElementById('hudBells');
   const hudMuseum = document.getElementById('hudMuseum');
   const hudHouse = document.getElementById('hudHouse');
@@ -197,6 +209,11 @@
   const placeBanner = document.getElementById('placeBanner');
   const placeBannerText = document.getElementById('placeBannerText');
   const btnCancelPlace = document.getElementById('btnCancelPlace');
+  const btnReelFab = document.getElementById('btnReelFab');
+  const decorPopover = document.getElementById('decorPopover');
+  const decorPopName = document.getElementById('decorPopName');
+  const btnPackDecor = document.getElementById('btnPackDecor');
+  const btnCloseDecor = document.getElementById('btnCloseDecor');
   const btnTimeToggle = document.getElementById('btnTimeToggle');
   const btnSound = document.getElementById('btnSound');
   const btnBoss = document.getElementById('btnBoss');
@@ -219,6 +236,7 @@
     timeOfDay: 'day', // 'day' | 'sunset' | 'night'
     hotItemId: 'koi',
     placingItemId: null,
+    selectedDecorIndex: -1,
     bossMode: false,
   };
 
@@ -563,6 +581,7 @@
       spawnFloatingText(f.bobberX, f.bobberY - 12, '拉早啦，鱼游走了~', '#7c7264');
     }
     player.fishing = null;
+    btnReelFab.classList.add('hidden');
   }
 
   function catchBug(bug) {
@@ -685,18 +704,55 @@
     }
   }
 
-  // ==================== CANVAS CLICK ====================
-  canvas.addEventListener('click', (e) => {
+  function hideDecorPopover() {
+    state.selectedDecorIndex = -1;
+    decorPopover.classList.add('hidden');
+  }
+
+  function showDecorPopover(index) {
+    const dec = state.decorations[index];
+    if (!dec || !FURNITURE[dec.id]) return;
+    state.selectedDecorIndex = index;
+    decorPopName.textContent = `${FURNITURE[dec.id].ico} ${FURNITURE[dec.id].name}`;
+    decorPopover.classList.remove('hidden');
+  }
+
+  btnPackDecor.addEventListener('click', () => {
+    const idx = state.selectedDecorIndex;
+    if (idx >= 0 && idx < state.decorations.length) {
+      const dec = state.decorations[idx];
+      state.decorations.splice(idx, 1);
+      addBagItem(dec.id, 1);
+      sound.pickup();
+      spawnFloatingText(dec.x, dec.y - 12, '已收回背包', '#4f9463');
+      saveGame();
+    }
+    hideDecorPopover();
+  });
+
+  btnCloseDecor.addEventListener('click', hideDecorPopover);
+
+  btnReelFab.addEventListener('click', (e) => {
+    e.stopPropagation();
+    reelFishing();
+  });
+
+  // ==================== CANVAS CLICK / TAP ====================
+  canvas.addEventListener('pointerdown', (e) => {
+    if (e.button === 2) return; // Right-click handled by contextmenu
     const rect = canvas.getBoundingClientRect();
-    const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
-    const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const mx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+    const my = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
+    const touchBoost = e.pointerType === 'touch' ? 10 : 0;
 
     if (!dialogueBox.classList.contains('hidden')) {
       hideDialogue();
       return;
     }
 
-    // If fishing, clicking anywhere reels in!
+    hideDecorPopover();
+
+    // If fishing, tapping anywhere reels in!
     if (player.fishing) {
       reelFishing();
       return;
@@ -721,9 +777,12 @@
       return;
     }
 
+    // Tactile tap ring
+    ripples.push({ x: mx, y: my, r: 3, maxR: 16, alpha: 0.65 });
+
     // 1. Clicked a bug?
     for (const b of bugs) {
-      if (Math.hypot(b.x - mx, b.y - my) < 24) {
+      if (Math.hypot(b.x - mx, b.y - my) < 24 + touchBoost) {
         const dest = findNearestWalkable(b.x, b.y);
         player.targetX = dest.x;
         player.targetY = dest.y;
@@ -734,7 +793,7 @@
 
     // 2. Clicked a fish shadow?
     for (const f of fishes) {
-      if (Math.hypot(f.x - mx, f.y - my) < 26) {
+      if (Math.hypot(f.x - mx, f.y - my) < 26 + touchBoost) {
         const shore = findNearestWalkable(f.x, f.y);
         player.targetX = shore.x;
         player.targetY = shore.y;
@@ -745,7 +804,7 @@
 
     // 3. Clicked a beach item?
     for (const item of beachItems) {
-      if (Math.hypot(item.x - mx, item.y - my) < 22) {
+      if (Math.hypot(item.x - mx, item.y - my) < 22 + touchBoost) {
         const dest = findNearestWalkable(item.x, item.y);
         player.targetX = dest.x;
         player.targetY = dest.y;
@@ -756,7 +815,7 @@
 
     // 4. Clicked a villager?
     for (const v of villagers) {
-      if (Math.hypot(v.x - mx, v.y - my) < 26) {
+      if (Math.hypot(v.x - mx, v.y - my) < 26 + touchBoost) {
         const dest = findNearestWalkable(v.x, v.y + 24);
         player.targetX = dest.x;
         player.targetY = dest.y;
@@ -767,7 +826,7 @@
 
     // 5. Clicked a tree?
     for (const t of trees) {
-      if (Math.hypot(t.x - mx, t.y - 16 - my) < 30) {
+      if (Math.hypot(t.x - mx, t.y - 16 - my) < 30 + touchBoost) {
         const dest = findNearestWalkable(t.x, t.y + 22);
         player.targetX = dest.x;
         player.targetY = dest.y;
@@ -778,7 +837,7 @@
 
     // 6. Clicked a building?
     for (const b of buildings) {
-      if (Math.abs(mx - b.x) < b.w / 2 && Math.abs(my - b.y) < b.h / 2) {
+      if (Math.abs(mx - b.x) < b.w / 2 + 4 && Math.abs(my - b.y) < b.h / 2 + 4) {
         const dest = findNearestWalkable(b.x, b.y + b.h / 2 + 12);
         player.targetX = dest.x;
         player.targetY = dest.y;
@@ -788,11 +847,12 @@
     }
 
     // 7. Clicked a placed decoration?
-    for (const dec of state.decorations) {
-      if (Math.hypot(dec.x - mx, dec.y - my) < 20) {
+    for (let i = state.decorations.length - 1; i >= 0; i--) {
+      const dec = state.decorations[i];
+      if (Math.hypot(dec.x - mx, dec.y - my) < 20 + touchBoost) {
         spawnParticles(dec.x, dec.y - 6, '#fde68a', 6);
         sound.nibble();
-        spawnFloatingText(dec.x, dec.y - 16, `${FURNITURE[dec.id].name}（右键收回）`, '#7c5c3e');
+        showDecorPopover(i);
         return;
       }
     }
@@ -812,8 +872,8 @@
       return;
     }
     const rect = canvas.getBoundingClientRect();
-    const mx = ((e.clientX - rect.left) / rect.width) * canvas.width;
-    const my = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const mx = ((e.clientX - rect.left) / rect.width) * LOGICAL_W;
+    const my = ((e.clientY - rect.top) / rect.height) * LOGICAL_H;
     for (let i = state.decorations.length - 1; i >= 0; i--) {
       const dec = state.decorations[i];
       if (Math.hypot(dec.x - mx, dec.y - my) < 22) {
@@ -821,6 +881,7 @@
         addBagItem(dec.id, 1);
         sound.pickup();
         spawnFloatingText(dec.x, dec.y - 12, '已收回背包', '#4f9463');
+        hideDecorPopover();
         saveGame();
         return;
       }
@@ -879,6 +940,7 @@
       if (player.fishing) {
         player.fishing.fish.hooked = false;
         player.fishing = null;
+        btnReelFab.classList.add('hidden');
       }
       player.targetX = null;
       player.targetY = null;
@@ -944,11 +1006,13 @@
           f.phase = 'bite';
           f.timer = f.biteWindow;
           ripples.push({ x: f.bobberX, y: f.bobberY, r: 5, maxR: 34, alpha: 1 });
+          btnReelFab.classList.remove('hidden');
           sound.bite();
         }
       } else if (f.phase === 'bite' && f.timer <= 0) {
         f.fish.hooked = false;
         player.fishing = null;
+        btnReelFab.classList.add('hidden');
         spawnFloatingText(f.bobberX, f.bobberY - 14, '鱼跑掉啦~', '#7c7264');
       }
     }
@@ -1081,8 +1145,8 @@
 
   function render(nowMs) {
     const t = nowMs * 0.001;
-    const W = canvas.width;
-    const H = canvas.height;
+    const W = LOGICAL_W;
+    const H = LOGICAL_H;
 
     // 1. Ocean
     ctx.fillStyle = state.timeOfDay === 'night' ? '#3d6b82' : state.timeOfDay === 'sunset' ? '#6ca4bc' : '#7ec4d8';

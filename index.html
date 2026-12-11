@@ -2,7 +2,9 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f2efe6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>摸鱼森友会 · 无人岛日记</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%235c9e6e'/%3E%3Cpath d='M12 5C8 6 6 10 7 15c2 1 5 2 8-1 3-3 2-8-3-9zm-1 9c1-2 2-4 4-5' stroke='%23fff' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
@@ -68,18 +70,31 @@
           <!-- Placement Mode Banner -->
           <div class="place-banner hidden" id="placeBanner">
             <span id="placeBannerText">点击小岛草地放置家具</span>
-            <button class="btn-mini" id="btnCancelPlace">取消 (右键)</button>
+            <button class="btn-mini" id="btnCancelPlace">取消</button>
+          </div>
+
+          <!-- Quick Reel Button (Mobile-friendly fishing trigger) -->
+          <button class="reel-fab hidden" id="btnReelFab">🎣 收杆！</button>
+
+          <!-- Selected Decoration Quick Action (Mobile-friendly pack-up) -->
+          <div class="decor-popover hidden" id="decorPopover">
+            <span id="decorPopName">小石灯</span>
+            <button class="btn-mini btn-mini-danger" id="btnPackDecor">收回背包</button>
+            <button class="btn-mini" id="btnCloseDecor">关闭</button>
           </div>
         </div>
 
         <!-- Bottom Quick Bar -->
         <div class="stage-footer">
-          <div class="controls-hint">
+          <div class="controls-hint desktop-only">
             <span><strong>左键点击</strong> 移动 / 摇树 / 钓鱼 / 捕虫 / 聊天</span>
             <span class="dot-sep">·</span>
             <span><strong>WASD</strong> 散步</span>
             <span class="dot-sep">·</span>
             <span><strong>空格</strong> 交互 / 收杆</span>
+          </div>
+          <div class="controls-hint mobile-only">
+            <span><strong>轻点小岛</strong> 散步 / 摇树 / 钓鱼 / 捕虫 / 聊天</span>
           </div>
           <div class="hot-item-tag" id="hotItemTag">今日高价：锦鲤 ×1.5</div>
         </div>
